@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animated Landing Page</title>
+  <style>
+    /* Reset */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; line-height: 1.6; scroll-behavior: smooth; }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+      transition: 0.3s;
+      z-index: 1000;
+    }
+    nav.scrolled {
+      background: rgba(0,0,0,0.8);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    nav .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: #fff;
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+    }
+    nav ul li { margin-left: 20px; }
+    nav ul li a {
+      text-decoration: none;
+      font-size: 18px;
+      color: #fff;
+      position: relative;
+      transition: color 0.3s;
+    }
+    nav ul li a::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -5px;
+      left: 0;
+      background: #ff6600;
+      transition: width 0.3s;
+    }
+    nav ul li a:hover::after { width: 100%; }
+
+    /* Hero */
+    .hero {
+      height: 100vh;
+      background: linear-gradient(270deg, #ff6600, #ff3366, #0099ff);
+      background-size: 600% 600%;
+      animation: gradientShift 12s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      color: white;
+      padding: 20px;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .hero h1 {
+      font-size: 54px;
+      margin-bottom: 15px;
+      animation: fadeDown 1.2s ease forwards;
+      opacity: 0;
+    }
+    .hero p {
+      font-size: 20px;
+      margin-bottom: 25px;
+      animation: fadeUp 1.8s ease forwards;
+      opacity: 0;
+    }
+    .hero a {
+      background: #fff;
+      color: #ff3366;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-size: 18px;
+      text-decoration: none;
+      transition: 0.3s;
+      animation: fadeUp 2.2s ease forwards;
+      opacity: 0;
+    }
+    .hero a:hover {
+      background: #ff6600;
+      color: #fff;
+      box-shadow: 0 0 20px #ff6600;
+    }
+
+    /* Section Styles */
+    section {
+      padding: 100px 20px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease-out;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    section:nth-child(even) { background: #f4f4f4; }
+    section h2 {
+      font-size: 32px;
+      margin-bottom: 15px;
+      color: #ff3366;
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { transform: translateY(-40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav ul {
+        flex-direction: column;
+        background: rgba(0,0,0,0.9);
+        position: absolute;
+        top: 60px; right: 0;
+        width: 200px;
+        display: none;
+        border-radius: 0 0 8px 8px;
+      }
+      nav ul.show { display: block; }
+      nav ul li { margin: 15px 0; }
+      nav .menu-toggle {
+        display: block;
+        cursor: pointer;
+        font-size: 26px;
+        color: #fff;
+      }
+    }
+    .menu-toggle { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="logo">MyLandingPage</div>
+    <span class="menu-toggle" id="menu-toggle">☰</span>
+    <ul id="menu">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero" id="home">
+    <h1>Welcome to My Landing Page</h1>
+    <p>Modern, Animated and Responsive Design</p>
+    <a href="#services">Explore Services</a>
+  </div>
+
+  <!-- About -->
+  <section id="about">
+    <h2>About Us</h2>
+    <p>This landing page uses animations and effects to create a modern experience.</p>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <h2>Our Services</h2>
+    <p>We deliver responsive websites, interactive apps, and creative digital solutions.</p>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>Email us at <b>contact@example.com</b></p>
+  </section>
+
+  <script>
+    // Navbar scroll effect
+    window.addEventListener("scroll", function() {
+      let navbar = document.getElementById("navbar");
+      navbar.classList.toggle("scrolled", window.scrollY > 50);
+    });
+
+    // Mobile menu toggle
+    const menuToggle = document.getElementById("menu-toggle");
+    const menu = document.getElementById("menu");
+    menuToggle.addEventListener("click", () => {
+      menu.classList.toggle("show");
+    });
+
+    // Section fade-in on scroll
+    const sections = document.querySelectorAll("section");
+    const revealOnScroll = () => {
+      let triggerBottom = window.innerHeight * 0.85;
+      sections.forEach(sec => {
+        let rect = sec.getBoundingClientRect();
+        if(rect.top < triggerBottom){
+          sec.classList.add("visible");
+        }
+      });
+    };
+    window.addEventListener("scroll", revealOnScroll);
+    revealOnScroll();
+  </script>
+
+</body>
+</html>

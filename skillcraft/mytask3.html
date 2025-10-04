@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz For You</title>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #9333ea;
+      --success: #16a34a;
+      --error: #dc2626;
+      --bg: linear-gradient(135deg, #1e293b, #0f172a);
+      --card-bg: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.15);
+      --text: #f1f5f9;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .quiz-container {
+      width: 100%;
+      max-width: 700px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lead {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+    }
+
+    .question {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .options label {
+      display: block;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .options label:hover {
+      background: rgba(255,255,255,0.12);
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      margin-right: 10px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      margin-bottom: 15px;
+    }
+
+    button {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+
+    .progress {
+      height: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 6px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.4s ease;
+    }
+
+    .result {
+      text-align: center;
+    }
+
+    .correct {
+      color: var(--success);
+      font-weight: bold;
+    }
+    .incorrect {
+      color: var(--error);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div class="brand">
+      <h1 id="quizTitle">Quiz For You</h1>
+      <div class="lead">Polished UI • Single / Multi / Fill • Animated & Responsive</div>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <div id="quiz"></div>
+    <button id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        type: "single",
+        question: "Which language runs in a web browser?",
+        options: ["Java", "C", "Python", "JavaScript"],
+        answer: "JavaScript"
+      },
+      {
+        type: "multi",
+        question: "Which of the following are programming languages?",
+        options: ["HTML", "CSS", "JavaScript", "Python"],
+        answer: ["JavaScript", "Python"]
+      },
+      {
+        type: "fill",
+        question: "Fill in the blank: CSS stands for ______ Style Sheets.",
+        answer: "Cascading"
+      },
+      {
+        type: "single",
+        question: "What does HTML stand for?",
+        options: ["HyperText Markup Language", "HighText Machine Language", "Hyperlink Mark Language"],
+        answer: "HyperText Markup Language"
+      },
+      {
+        type: "multi",
+        question: "Select all JavaScript frameworks:",
+        options: ["React", "Django", "Angular", "Flask"],
+        answer: ["React", "Angular"]
+      },
+      {
+        type: "fill",
+        question: "Fill in the blank: Git is a ______ control system.",
+        answer: "version"
+      },
+      {
+        type: "single",
+        question: "Which company developed the Windows OS?",
+        options: ["Apple", "Microsoft", "Google"],
+        answer: "Microsoft"
+      },
+      {
+        type: "fill",
+        question: "Fill in the blank: SQL stands for Structured ______ Language.",
+        answer: "Query"
+      }
+    ];
+
+    const quizEl = document.getElementById("quiz");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressBar = document.getElementById("progressBar");
+
+    let current = 0;
+    let score = 0;
+    let userAnswers = [];
+
+    function loadQuestion() {
+      const q = quizData[current];
+      quizEl.innerHTML = `
+        <div class="question">${q.question}</div>
+        <div class="options">
+          ${q.type === "single" ? q.options.map(opt => `
+            <label><input type="radio" name="option" value="${opt}"/>${opt}</label>
+          `).join("") : ""}
+          ${q.type === "multi" ? q.options.map(opt => `
+            <label><input type="checkbox" value="${opt}"/>${opt}</label>
+          `).join("") : ""}
+          ${q.type === "fill" ? `<input type="text" id="fillInput" placeholder="Type your answer..."/>` : ""}
+        </div>
+      `;
+      progressBar.style.width = ((current) / quizData.length) * 100 + "%";
+    }
+
+    function checkAnswer() {
+      const q = quizData[current];
+      let answer;
+      if(q.type === "single") {
+        const selected = document.querySelector('input[name="option"]:checked');
+        if(!selected) return null;
+        answer = selected.value;
+      } else if(q.type === "multi") {
+        const selected = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+        if(selected.length === 0) return null;
+        answer = selected;
+      } else if(q.type === "fill") {
+        const input = document.getElementById("fillInput").value.trim();
+        if(!input) return null;
+        answer = input;
+      }
+      userAnswers.push(answer);
+      if(q.type === "multi") {
+        return JSON.stringify(answer.sort()) === JSON.stringify(q.answer.sort());
+      }
+      return String(answer).toLowerCase() === String(q.answer).toLowerCase();
+    }
+
+    function showResults() {
+      quizEl.innerHTML = "<h2>Results</h2>";
+      quizData.forEach((q, i) => {
+        const isCorrect = (q.type === "multi")
+          ? JSON.stringify((userAnswers[i]||[]).sort()) === JSON.stringify(q.answer.sort())
+          : String(userAnswers[i]||"").toLowerCase() === String(q.answer).toLowerCase();
+        if(isCorrect) score++;
+        quizEl.innerHTML += `
+          <div>
+            <p>${i+1}. ${q.question}</p>
+            <p class="${isCorrect?'correct':'incorrect'}">
+              Your answer: ${userAnswers[i] || "No answer"} ${isCorrect ? "✓" : "✗"}
+            </p>
+            <p>Correct answer: ${Array.isArray(q.answer) ? q.answer.join(", ") : q.answer}</p>
+          </div>
+          <hr/>
+        `;
+      });
+      quizEl.innerHTML += `<h3>Your Score: ${score} / ${quizData.length}</h3>`;
+      nextBtn.textContent = "Restart Quiz";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if(nextBtn.textContent === "Restart Quiz") {
+        current = 0; score = 0; userAnswers = [];
+        nextBtn.textContent = "Next";
+        loadQuestion();
+        return;
+      }
+      const isCorrect = checkAnswer();
+      if(isCorrect === null) {
+        alert("Please select an answer!");
+        return;
+      }
+      current++;
+      if(current < quizData.length) {
+        loadQuestion();
+      } else {
+        progressBar.style.width = "100%";
+        showResults();
+      }
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
